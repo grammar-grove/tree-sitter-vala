@@ -345,3 +345,183 @@ int[] sizes = {
             (identifier))))
       (number)
       (preproc_endif))))
+
+================================================================================
+Null-safe element access beside nullable arrays
+================================================================================
+
+void f () {
+    int? i = items?[3];
+    string?[] names = new string?[size];
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (declaration
+        (nullable_type
+          (primitive_type))
+        (identifier)
+        (array_identifier
+          (identifier)
+          (number)))
+      (declaration
+        (array_identifier
+          (nullable_type
+            (primitive_type)))
+        (identifier)
+        (new_instance
+          (array_identifier
+            (nullable_type
+              (primitive_type))
+            (identifier)))))))
+
+================================================================================
+Hexadecimal floating point
+================================================================================
+
+double d = 0x1.8p3;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (declaration
+    (primitive_type)
+    (identifier)
+    (decimal_literal)))
+
+================================================================================
+params as a name
+================================================================================
+
+bool empty = params.size == 0;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (declaration
+    (primitive_type)
+    (identifier)
+    (binary_expression
+      (namespaced_identifier
+        (identifier)
+        (identifier))
+      (number))))
+
+================================================================================
+Bindings declare built-in names and digit-led members
+================================================================================
+
+public struct bool {
+}
+public weak global::string string;
+public enum Cipher {
+    3DES_CBC,
+    NONE
+}
+uint8 field[4:ssize_t];
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    (modifier)
+    (primitive_type)
+    (block))
+  (declaration
+    (modifier)
+    (modifier)
+    (global_access
+      (identifier))
+    (primitive_type))
+  (enum_declaration
+    (modifier)
+    (identifier)
+    (identifier)
+    (identifier))
+  (declaration
+    (primitive_type)
+    (identifier)
+    (number)
+    (primitive_type)))
+
+================================================================================
+Error domain with methods only
+================================================================================
+
+public errordomain BusError {
+    [CCode (cname = "x")]
+    public static void report (string name);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (errordomain_declaration
+    (modifier)
+    (identifier)
+    (code_attribute
+      (identifier)
+      (identifier)
+      (string_literal))
+    (function_definition
+      (modifier)
+      (modifier)
+      (primitive_type)
+      (identifier)
+      (parameter_list
+        (declaration_parameter
+          (primitive_type)
+          (identifier))))))
+
+================================================================================
+Bodyless constructor without a modifier
+================================================================================
+
+public class Node {
+    Node ([CCode (type = "xmlChar*")] string name, int kind);
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (class_declaration
+    (modifier)
+    (identifier)
+    (block
+      (class_constructor_definition
+        (identifier)
+        (parameter_list
+          (declaration_parameter
+            (code_attribute
+              (identifier)
+              (identifier)
+              (string_literal))
+            (primitive_type)
+            (identifier))
+          (declaration_parameter
+            (primitive_type)
+            (identifier)))))))
+
+================================================================================
+Parenthesized ref expression
+================================================================================
+
+var f = (ref (o)) as Foo;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (declaration
+    (identifier)
+    (dynamic_cast
+      (parenthesized_expression
+        (modifier)
+        (parenthesized_expression
+          (identifier)))
+      (identifier))))

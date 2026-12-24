@@ -5,6 +5,7 @@
 enum TokenType {
     VERBATIM_CONTENT,
     TYPE_ARGUMENTS_OPEN,
+    NULL_SAFE_BRACKET,
     ERROR_SENTINEL,
 };
 
@@ -59,9 +60,6 @@ static bool follows_type_arguments(int32_t c) {
 
 // A `<` opens type arguments when only type syntax leads up to the matching `>` and what follows fits a generic name.
 static bool scan_type_arguments_open(TSLexer *lexer) {
-    while (iswspace((wint_t)lexer->lookahead)) {
-        lexer->advance(lexer, true);
-    }
     if (lexer->lookahead != '<') {
         return false;
     }
@@ -125,14 +123,41 @@ static bool scan_type_arguments_open(TSLexer *lexer) {
     return true;
 }
 
+// `?[` followed by an index; `?[]` and `?[,]` belong to a nullable array type.
+static bool scan_null_safe_bracket(TSLexer *lexer) {
+    if (lexer->lookahead != '?') {
+        return false;
+    }
+    lexer->advance(lexer, false);
+    if (lexer->lookahead != '[') {
+        return false;
+    }
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    while (iswspace((wint_t)lexer->lookahead)) {
+        lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead == ']' || lexer->lookahead == ',') {
+        return false;
+    }
+    lexer->result_symbol = NULL_SAFE_BRACKET;
+    return true;
+}
+
 // The content of a `"""` string: everything, newlines and lone quotes included, up to the first `"""`.
 bool tree_sitter_vala_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
     if (valid_symbols[ERROR_SENTINEL]) {
         return false;
     }
-    if (valid_symbols[TYPE_ARGUMENTS_OPEN]) {
-        return scan_type_arguments_open(lexer);
+    if (valid_symbols[TYPE_ARGUMENTS_OPEN] || valid_symbols[NULL_SAFE_BRACKET]) {
+        while (iswspace((wint_t)lexer->lookahead)) {
+            lexer->advance(lexer, true);
+        }
+        if (lexer->lookahead == '?') {
+            return valid_symbols[NULL_SAFE_BRACKET] && scan_null_safe_bracket(lexer);
+        }
+        return valid_symbols[TYPE_ARGUMENTS_OPEN] && scan_type_arguments_open(lexer);
     }
     if (!valid_symbols[VERBATIM_CONTENT]) {
         return false;

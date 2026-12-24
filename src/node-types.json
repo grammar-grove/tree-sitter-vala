@@ -2438,6 +2438,10 @@
           "named": true
         },
         {
+          "type": "nullable_type",
+          "named": true
+        },
+        {
           "type": "number",
           "named": true
         },
@@ -2447,6 +2451,14 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "parenthesized_type",
+          "named": true
+        },
+        {
+          "type": "pointer_type",
           "named": true
         },
         {
@@ -6399,6 +6411,10 @@
           {
             "type": "member_function",
             "named": true
+          },
+          {
+            "type": "primitive_type",
+            "named": true
           }
         ]
       }
@@ -6868,7 +6884,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -6941,6 +6957,10 @@
         },
         {
           "type": "is_type_expression",
+          "named": true
+        },
+        {
+          "type": "modifier",
           "named": true
         },
         {
@@ -11175,6 +11195,10 @@
   },
   {
     "type": "??",
+    "named": false
+  },
+  {
+    "type": "?[",
     "named": false
   },
   {

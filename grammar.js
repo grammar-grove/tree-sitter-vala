@@ -27,6 +27,8 @@ module.exports = grammar({
     $._verbatim_content,
     // A `<` that opens a list of type arguments, told from a comparison by what follows the matching `>`.
     $._type_arguments_open,
+    // The `?[` of a null-safe element access, told from the `?[]` of a nullable array type.
+    $._null_safe_bracket,
     // Never used by a rule: the parser marks it valid only during error recovery.
     $._error_sentinel,
   ],
@@ -37,6 +39,13 @@ module.exports = grammar({
   inline: ($) => [$._name],
 
   conflicts: ($) => [
+    [$._typed_parameter_list, $.parameter_list],
+    [$._enum_value, $._expression],
+    [$._top_level, $._enum_value],
+    [$._enum_body, $.empty_statement],
+    [$.declaration_parameter, $._identifier],
+    [$.modifier, $._ref_value, $._lambda_parameter],
+    [$.modifier, $._ref_value],
     [$.pointer_type, $._cast_type],
     [$.parameter_list, $._argument_list],
     [$.function_definition, $._declared_type],
@@ -114,7 +123,7 @@ module.exports = grammar({
       seq(
         repeat($.modifier),
         field("type", $._type),
-        field("name", $._name),
+        field("name", choice($._name, alias($._digit_identifier, $.identifier))),
         $.parameter_list,
         repeat($._method_clause),
         choice($.block, ";"),
@@ -128,7 +137,14 @@ module.exports = grammar({
 
     ensures_declarator: ($) => seq("ensures", "(", $._expression, ")"),
 
-    class_declaration: ($) => seq(repeat($.modifier), "class", $._name, optional($._base_types), choice($.block, ";")),
+    class_declaration: ($) =>
+      seq(
+        repeat($.modifier),
+        "class",
+        choice($._name, $.primitive_type),
+        optional($._base_types),
+        choice($.block, ";"),
+      ),
 
     _base_types: ($) => seq(":", commaSep1($._type_name)),
 
@@ -137,7 +153,14 @@ module.exports = grammar({
         seq(repeat($.modifier), field("name", $._name), $.parameter_list, repeat($._method_clause), $.block),
         // A declaration without a body (`.vapi`) needs a modifier; without one it is a call.
         seq(repeat1($.modifier), field("name", $._name), $.parameter_list, repeat($._method_clause), ";"),
+        // Typed parameters cannot be a call's arguments. Where both readings exist, as in `f (a * b);`, the call wins.
+        prec.dynamic(
+          -3,
+          seq(field("name", $._name), alias($._typed_parameter_list, $.parameter_list), repeat($._method_clause), ";"),
+        ),
       ),
+
+    _typed_parameter_list: ($) => seq("(", commaSep1($._parameter), ")"),
 
     class_destructor: ($) => seq(repeat($.modifier), "~", $._name, $.parameter_list, choice($.block, ";")),
 
@@ -145,16 +168,35 @@ module.exports = grammar({
       seq(repeat($.modifier), "interface", $._name, optional($._base_types), choice($.block, ";")),
 
     struct_declaration: ($) =>
-      seq(repeat($.modifier), "struct", $._name, optional($._base_types), choice($.block, ";")),
+      seq(
+        repeat($.modifier),
+        "struct",
+        choice($._name, $.primitive_type),
+        optional($._base_types),
+        choice($.block, ";"),
+      ),
 
     enum_declaration: ($) => seq(repeat($.modifier), "enum", field("name", $._name), $._enum_body),
 
-    errordomain_declaration: ($) => seq(repeat($.modifier), "errordomain", field("name", $._name), $._enum_body),
+    errordomain_declaration: ($) =>
+      seq(
+        repeat($.modifier),
+        "errordomain",
+        field("name", $._name),
+        choice($._enum_body, seq("{", repeat1($._top_level), "}")),
+      ),
 
     _enum_body: ($) =>
       seq("{", optional(seq(commaSep1($._enum_value), optional(","))), optional(seq(";", repeat($._top_level))), "}"),
 
-    _enum_value: ($) => seq(repeat($.code_attribute), $._identifier, optional(seq("=", $._expression))),
+    _enum_value: ($) =>
+      seq(
+        repeat($.code_attribute),
+        choice($._identifier, alias($._digit_identifier, $.identifier)),
+        optional(seq("=", $._expression)),
+      ),
+
+    _digit_identifier: ($) => token(/\d+[\p{L}_][\p{L}\p{Nd}_]*/),
 
     modifier: ($) =>
       choice(
@@ -420,7 +462,7 @@ module.exports = grammar({
         field("type_name", $._declared_type),
         choice(
           seq(commaSep1($._declarator), ";"),
-          seq($._name, "{", $.gobject_property_acces, "}", optional(";")),
+          seq(choice($._name, $.primitive_type), "{", $.gobject_property_acces, "}", optional(";")),
           // `var (a, b) = tuple;`
           seq("(", commaSep1($._identifier), ")", "=", $._expression, ";"),
         ),
@@ -430,7 +472,12 @@ module.exports = grammar({
 
     _nullable_var: ($) => seq("var", "?"),
 
-    _declarator: ($) => seq($._name, optional(seq("[", optional($._expression), "]")), optional(seq("=", $._value))),
+    _declarator: ($) =>
+      seq(
+        choice($._name, $.primitive_type),
+        optional(seq("[", optional($._expression), optional($._length_type), "]")),
+        optional(seq("=", $._value)),
+      ),
 
     array_initializer: ($) => seq("{", optional(seq(commaSep1($._value), optional(","))), "}"),
 
@@ -512,7 +559,7 @@ module.exports = grammar({
         $.closure,
       ),
 
-    parenthesized_expression: ($) => seq("(", $._expression, ")"),
+    parenthesized_expression: ($) => seq("(", choice($._expression, $._ref_value), ")"),
 
     tuple: ($) => seq("(", $._expression, repeat1(seq(",", $._expression)), ")"),
 
@@ -553,7 +600,10 @@ module.exports = grammar({
         seq(
           field("left", $._expression),
           choice(".", "->", "?."),
-          field("right", choice($._identifier, $.generic_identifier, alias($._member_call, $.member_function))),
+          field(
+            "right",
+            choice($._identifier, $.generic_identifier, $.primitive_type, alias($._member_call, $.member_function)),
+          ),
         ),
       ),
 
@@ -565,7 +615,15 @@ module.exports = grammar({
 
     // Element access and slices; in type position the same name stands for `T[]`.
     array_identifier: ($) =>
-      prec(PREC.member, seq(choice($._expression), "[", commaSep1(choice($._expression, $.array_slice)), "]")),
+      prec(
+        PREC.member,
+        seq(
+          $._expression,
+          choice("[", alias($._null_safe_bracket, "?[")),
+          commaSep1(choice($._expression, $.array_slice)),
+          "]",
+        ),
+      ),
 
     array_slice: ($) => seq(optional($._expression), ":", optional($._expression)),
 
@@ -812,9 +870,17 @@ module.exports = grammar({
 
     number: ($) => token(choice(/0[xX][0-9a-fA-F]+[uUlL]*/, /0[bB][01]+[uUlL]*/, /0[oO][0-7]+[uUlL]*/, /\d+[uUlL]*/)),
 
-    decimal_literal: ($) => token(choice(/\d*\.\d+([eE][+-]?\d+)?[fFdD]?/, /\d+[eE][+-]?\d+[fFdD]?/, /\d+[fFdD]/)),
+    decimal_literal: ($) =>
+      token(
+        choice(
+          /0[xX][0-9a-fA-F]*\.?[0-9a-fA-F]*[pP][+-]?\d+[fFdD]?/,
+          /\d*\.\d+([eE][+-]?\d+)?[fFdD]?/,
+          /\d+[eE][+-]?\d+[fFdD]?/,
+          /\d+[fFdD]/,
+        ),
+      ),
 
-    _identifier: ($) => choice($.identifier, $.ambiguous_identifier),
+    _identifier: ($) => choice($.identifier, $.ambiguous_identifier, alias("params", $.identifier)),
 
     ambiguous_identifier: ($) => seq("@", alias(token.immediate(/[\p{L}\p{Nd}_]+/), $.identifier)),
 

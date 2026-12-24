@@ -18,10 +18,6 @@ anew. The repository is not a fork: do not merge upstream into it.
   brace or parenthesis give a parse error, as a preprocessor would be needed to pick one.
 - A `<` is taken to open type arguments when the matching `>` is followed by a name or punctuation that can follow a
   generic name, so `f (a < b, c > d)` is read as generic. Telling the two apart needs type information.
-- The null-safe element access `a?[0]` is not parsed: `?[` also starts a nullable element array type, `Foo?[]`.
-- Hexadecimal floating-point literals (`0x1.8p3`) are not parsed.
-- `params` is read as the parameter modifier wherever one may start, so a variable of that name can give an error.
-- An `errordomain` that declares methods but no error codes (seen in hand-written `.vapi` overrides) is not parsed.
 
 ## Use
 
