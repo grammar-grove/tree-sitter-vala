@@ -1,0 +1,249 @@
+=====================================
+Using, constants, enums and delegates
+=====================================
+
+using GLib;
+
+namespace Orchard {
+    public const int CRATE_SIZE = 24;
+
+    public enum Ripeness {
+        GREEN,
+        RIPE,
+        BRUISED
+    }
+
+    public delegate int Weigher (int grams);
+
+}
+
+---
+
+(source_file
+  (using
+    (identifier))
+  (namespace
+    (identifier)
+    (block
+      (declaration
+        (modifier)
+        (modifier)
+        (primitive_type)
+        (identifier)
+        (number))
+      (enum_declaration
+        (modifier)
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (function_definition
+        (modifier)
+        (modifier)
+        (primitive_type)
+        (identifier)
+        (parameter_list
+          (declaration_parameter
+            (primitive_type)
+            (identifier)))))))
+
+======================
+Interfaces and structs
+======================
+
+public interface Peelable : Object {
+        public abstract void peel ();
+    }
+
+    public struct Weight {
+        public int grams;
+    }
+
+---
+
+(source_file
+  (interface_declaration
+    (modifier)
+    (identifier)
+    (identifier)
+    (block
+      (function_definition
+        (modifier)
+        (modifier)
+        (primitive_type)
+        (identifier)
+        (parameter_list))))
+  (struct_declaration
+    (modifier)
+    (identifier)
+    (block
+      (declaration
+        (modifier)
+        (primitive_type)
+        (identifier)))))
+
+=========================================================
+Classes with fields, properties, signals and constructors
+=========================================================
+
+public class Apple : Object, Peelable {
+        private int seeds = 5;
+        public string variety { get; set; default = "russet"; }
+        public signal void dropped (int height);
+
+        construct { // defaults
+            seeds = 6;
+        }
+
+        public Apple (string variety) {
+            this.variety = variety;
+        }
+
+        ~Apple () {
+            print ("gone\n");
+        }
+
+    }
+
+---
+
+(source_file
+  (class_declaration
+    (modifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (block
+      (declaration
+        (modifier)
+        (primitive_type)
+        (identifier)
+        (number))
+      (declaration
+        (modifier)
+        (primitive_type)
+        (identifier)
+        (gobject_property_acces
+          (property_parameter)
+          (property_parameter)
+          (property_default_value
+            (string_literal))))
+      (function_definition
+        (modifier)
+        (modifier)
+        (primitive_type)
+        (identifier)
+        (parameter_list
+          (declaration_parameter
+            (primitive_type)
+            (identifier))))
+      (gobject_construct
+        (block
+          (comment)
+          (assignment
+            (identifier)
+            (number))))
+      (class_constructor_definition
+        (modifier)
+        (identifier)
+        (parameter_list
+          (declaration_parameter
+            (primitive_type)
+            (identifier)))
+        (block
+          (assignment
+            (namespaced_identifier
+              (this)
+              (identifier))
+            (identifier))))
+      (class_destructor
+        (identifier)
+        (parameter_list)
+        (block
+          (function_call
+            (identifier)
+            (parameter_list
+              (instanciation_parameter
+                (string_literal
+                  (escape_sequence))))))))))
+
+=============================================
+Methods with closures, generics and contracts
+=============================================
+
+class Press {
+        public override void peel () {
+            dropped.connect ((h) => {
+                print ("%d\n", h);
+            });
+        }
+
+        public static async int count<T> (T[] items, ...) throws Error requires (items.length > 0) ensures (result >= 0) {
+            yield; // let the loop run
+            return items.length;
+        }
+}
+
+---
+
+(source_file
+  (class_declaration
+    (identifier)
+    (block
+      (function_definition
+        (modifier)
+        (modifier)
+        (primitive_type)
+        (identifier)
+        (parameter_list)
+        (block
+          (namespaced_identifier
+            (identifier)
+            (member_function
+              (identifier)
+              (parameter_list
+                (instanciation_parameter
+                  (closure
+                    (identifier)
+                    (block
+                      (function_call
+                        (identifier)
+                        (parameter_list
+                          (instanciation_parameter
+                            (string_literal
+                              (escape_sequence)))
+                          (instanciation_parameter
+                            (identifier))))))))))))
+      (function_definition
+        (modifier)
+        (modifier)
+        (modifier)
+        (primitive_type)
+        (generic_identifier
+          (identifier)
+          (identifier))
+        (parameter_list
+          (declaration_parameter
+            (array_identifier
+              (identifier))
+            (identifier))
+          (ellipsis))
+        (throws_declarator
+          (identifier))
+        (requires_declarator
+          (binary_expression
+            (namespaced_identifier
+              (identifier)
+              (identifier))
+            (number)))
+        (ensures_declarator
+          (binary_expression
+            (identifier)
+            (number)))
+        (block
+          (yield_expression)
+          (comment)
+          (return_statement
+            (namespaced_identifier
+              (identifier)
+              (identifier))))))))

@@ -1,0 +1,342 @@
+================================
+Arrays and nullable declarations
+================================
+
+void harvest () {
+    var total = 0;
+    int[] yields = new int[trees];
+    int[] sizes = { 1, 2, 3 };
+    string? label = null;
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (declaration
+        (identifier)
+        (number))
+      (declaration
+        (array_identifier
+          (primitive_type))
+        (identifier)
+        (new_instance
+          (array_identifier
+            (primitive_type)
+            (identifier))))
+      (declaration
+        (array_identifier
+          (primitive_type))
+        (identifier)
+        (array_initializer
+          (number)
+          (number)
+          (number)))
+      (declaration
+        (nullable_type
+          (primitive_type))
+        (identifier)
+        (null)))))
+
+=====
+Loops
+=====
+
+void harvest () {
+    for (int i = 0; i < trees; i++) {
+        total += yields[i];
+    }
+    foreach (unowned string name in names) {
+        stdout.printf ("%s\n", name);
+    }
+    while (total > 10) {
+        total--;
+    }
+    do { // at least once
+        total++;
+    } while (total < 5);
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (for_statement
+        (declaration
+          (primitive_type)
+          (identifier)
+          (number))
+        (binary_expression
+          (identifier)
+          (identifier))
+        (unary_expression
+          (identifier))
+        (block
+          (binary_expression
+            (identifier)
+            (array_identifier
+              (identifier)
+              (identifier)))))
+      (foreach_statement
+        (primitive_type)
+        (identifier)
+        (identifier)
+        (block
+          (namespaced_identifier
+            (identifier)
+            (member_function
+              (identifier)
+              (parameter_list
+                (instanciation_parameter
+                  (string_literal
+                    (escape_sequence)))
+                (instanciation_parameter
+                  (identifier)))))))
+      (while_statement
+        (binary_expression
+          (identifier)
+          (number))
+        (block
+          (unary_expression
+            (identifier))))
+      (do_while_statement
+        (block
+          (comment)
+          (unary_expression
+            (identifier)))
+        (binary_expression
+          (identifier)
+          (number))))))
+
+============
+Conditionals
+============
+
+void harvest () {
+    if (label == null) {
+        total = 1;
+    } else if (label is string) {
+        total = 2;
+    } else {
+        total = -total;
+    }
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (if_statement
+        (binary_expression
+          (identifier)
+          (null))
+        (block
+          (assignment
+            (identifier)
+            (number)))
+        (if_statement
+          (is_type_expression
+            (identifier)
+            (primitive_type))
+          (block
+            (assignment
+              (identifier)
+              (number)))
+          (block
+            (assignment
+              (identifier)
+              (unary_expression
+                (identifier)))))))))
+
+=========================
+Switch and error handling
+=========================
+
+void harvest () {
+    switch (total) {
+    case 7:
+        break; // done
+    default: // nothing picked
+        total = 0;
+        break; // done
+    }
+    try { // may fail
+        throw new IOError.FAILED ("no basket");
+    } catch (IOError e) {
+        warning (e.message);
+    }
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (switch_statement
+        (identifier)
+        (switch_block
+          (case
+            (number)
+            (break_statement))
+          (comment)
+          (case
+            (comment)
+            (assignment
+              (identifier)
+              (number))
+            (break_statement))
+          (comment)))
+      (try_statement
+        (block
+          (comment)
+          (throw_error
+            (new_instance
+              (namespaced_identifier
+                (identifier)
+                (member_function
+                  (identifier)
+                  (parameter_list
+                    (instanciation_parameter
+                      (string_literal))))))))
+        (parameter_list
+          (declaration_parameter
+            (identifier)
+            (identifier)))
+        (block
+          (function_call
+            (identifier)
+            (parameter_list
+              (instanciation_parameter
+                (namespaced_identifier
+                  (identifier)
+                  (identifier))))))))))
+
+=============================
+Literals and string templates
+=============================
+
+void harvest () {
+    var ratio = 3.5;
+    var letter = 'a';
+    var tab = '\t';
+    var greeting = @"picked $total of $(trees * 2) trees";
+    var pattern = /ap+le[0-9]*/i;
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (declaration
+        (identifier)
+        (decimal_literal
+          (number)
+          (number)))
+      (declaration
+        (identifier)
+        (char_literal))
+      (declaration
+        (identifier)
+        (char_literal
+          (escape_sequence)))
+      (declaration
+        (identifier)
+        (string_template
+          (string_template_variable
+            (identifier))
+          (string_template_expression
+            (binary_expression
+              (identifier)
+              (number)))))
+      (declaration
+        (identifier)
+        (regex_literal
+          (regex_pattern)
+          (regex_flags))))))
+
+==========================================
+Casts, translation, ownership and pointers
+==========================================
+
+void harvest () {
+    var both = total > 0 ? total : trees;
+    var kind = typeof (Apple);
+    var fruit = (Apple) basket;
+    var other = basket as Apple;
+    var note = _("Harvest done");
+    var mine = (owned) basket;
+    delete pointer;
+    int* address = &total;
+    global::Orchard.pick ();}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (declaration
+        (identifier)
+        (ternary_expression
+          (binary_expression
+            (identifier)
+            (number))
+          (identifier)
+          (identifier)))
+      (declaration
+        (identifier)
+        (typeof_expression
+          (identifier)))
+      (declaration
+        (identifier)
+        (static_cast
+          (identifier)
+          (identifier)))
+      (declaration
+        (identifier)
+        (dynamic_cast
+          (identifier)
+          (identifier)))
+      (declaration
+        (identifier)
+        (translation_string
+          (string_literal)))
+      (declaration
+        (identifier)
+        (ownership_transfer
+          (identifier)))
+      (free_pointer
+        (identifier))
+      (declaration
+        (pointer_type
+          (primitive_type))
+        (identifier)
+        (address_of_identifier
+          (identifier)))
+      (global_access
+        (namespaced_identifier
+          (identifier)
+          (member_function
+            (identifier)
+            (parameter_list)))))))

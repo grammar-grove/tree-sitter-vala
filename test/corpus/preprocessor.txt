@@ -1,0 +1,58 @@
+======================
+Conditional directives
+======================
+
+#if LINUX
+int a = 1;
+#elif WINDOWS
+int a = 2;
+#else // any other system
+int a = 3;
+#endif // system
+
+---
+
+(source_file
+  (preproc_if
+    (identifier))
+  (declaration
+    (primitive_type)
+    (identifier)
+    (number))
+  (preproc_elif
+    (identifier))
+  (declaration
+    (primitive_type)
+    (identifier)
+    (number))
+  (preproc_else)
+  (comment)
+  (declaration
+    (primitive_type)
+    (identifier)
+    (number))
+  (preproc_endif)
+  (comment))
+
+===============
+Code attributes
+===============
+
+[CCode (cname = "apple_new", cheader_filename = "apple.h")]
+public extern void make ();
+
+---
+
+(source_file
+  (code_attribute
+    (identifier)
+    (identifier)
+    (string_literal)
+    (identifier)
+    (string_literal))
+  (function_definition
+    (modifier)
+    (modifier)
+    (primitive_type)
+    (identifier)
+    (parameter_list)))

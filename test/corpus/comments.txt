@@ -1,0 +1,43 @@
+=====================================
+Line comments, including an empty one
+=====================================
+
+// a line
+//
+int x = 1; // trailing
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (declaration
+    (primitive_type)
+    (identifier)
+    (number))
+  (comment))
+
+==============
+Block comments
+==============
+
+/**/
+/***/
+/* one * two / three ** */
+/**
+ * Documented.
+ */
+/* before */ int y = 2;
+
+---
+
+(source_file
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (comment)
+  (declaration
+    (primitive_type)
+    (identifier)
+    (number)))

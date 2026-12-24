@@ -1,0 +1,53 @@
+=========================================
+Verbatim strings with quotes and newlines
+=========================================
+
+var a = """plain""";
+var b = """  two "quoted" words
+and a second line with "" inside""";
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (verbatim))
+  (declaration
+    (identifier)
+    (verbatim)))
+
+========================================
+Verbatim string that starts with a quote
+========================================
+
+var c = """"starts with a quote""";
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (verbatim)))
+
+====================================================
+Empty verbatim string and comment markers inside one
+====================================================
+
+var d = """""";
+var e = """// not a comment /* at all""";
+var f = """
+    indented
+""";
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (verbatim))
+  (declaration
+    (identifier)
+    (verbatim))
+  (declaration
+    (identifier)
+    (verbatim)))

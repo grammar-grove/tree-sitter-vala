@@ -1,0 +1,29 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "vala",
+      "camelcase": "Vala",
+      "title": "Vala",
+      "scope": "source.vala",
+      "path": ".",
+      "file-types": ["vala", "vapi"],
+      "highlights": "queries/highlights.scm",
+      "tags": "queries/tags.scm",
+      "injection-regex": "^vala$"
+    }
+  ],
+  "metadata": {
+    "version": "1.1.0",
+    "license": "MIT",
+    "description": "Vala grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "Mateus Melchiades"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-vala"
+    }
+  }
+}
