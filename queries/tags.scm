@@ -12,7 +12,8 @@
 (class_declaration
   "class"
   .
-  (identifier) @name) @definition.class
+  [(identifier) @name
+   (generic_identifier . (identifier) @name)]) @definition.class
 
 (interface_declaration
   "interface"
@@ -25,6 +26,9 @@
   (identifier) @name) @definition.class
 
 (enum_declaration
+  name: (identifier) @name) @definition.enum
+
+(errordomain_declaration
   name: (identifier) @name) @definition.enum
 
 ; `public delegate int Transform (int value);`

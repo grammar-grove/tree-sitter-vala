@@ -15,3 +15,10 @@ namespace Orchard {
         }
     }
 }
+
+void tidy () {
+    while (true) { continue; }
+//                 ^ keyword.return
+    try { } finally { }
+//          ^ keyword
+}

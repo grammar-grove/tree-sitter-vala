@@ -80,12 +80,13 @@ void harvest () {
         (unary_expression
           (identifier))
         (block
-          (binary_expression
+          (assignment
             (identifier)
             (array_identifier
               (identifier)
               (identifier)))))
       (foreach_statement
+        (modifier)
         (primitive_type)
         (identifier)
         (identifier)
@@ -248,9 +249,7 @@ void harvest () {
     (block
       (declaration
         (identifier)
-        (decimal_literal
-          (number)
-          (number)))
+        (decimal_literal))
       (declaration
         (identifier)
         (char_literal))
@@ -334,9 +333,9 @@ void harvest () {
         (identifier)
         (address_of_identifier
           (identifier)))
-      (global_access
-        (namespaced_identifier
+      (namespaced_identifier
+        (global_access
+          (identifier))
+        (member_function
           (identifier)
-          (member_function
-            (identifier)
-            (parameter_list)))))))
+          (parameter_list))))))

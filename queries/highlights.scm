@@ -27,8 +27,6 @@
 
 ; Misc
 
-(number) @number
-
 [
   "{"
   "}"
@@ -44,14 +42,22 @@
   "."
   ","
   "->"
+  "?."
 ] @punctuation.delimiter
 
 ; Reserved keywords
+
+(number) @number
+
+(decimal_literal) @number
+
+(char_literal) @string
 
 [
   "return"
   "yield"
   "break"
+  "continue"
 ] @keyword.return
 
 
@@ -70,11 +76,22 @@
   (property_parameter)
   (this)
   "enum"
+  "errordomain"
+  "struct"
+  "namespace"
+  "using"
+  "lock"
+  "unlock"
+  "with"
+  "typeof"
+  "sizeof"
+  (base)
   "new"
   "in"
   "as"
   "try"
   "catch"
+  "finally"
   "requires"
   "ensures"
   "owned"
@@ -110,6 +127,22 @@
 
 ; Operators
 
+(assignment
+  [
+    "="
+    "+="
+    "-="
+    "*="
+    "/="
+    "%="
+    "|="
+    "&="
+    "^="
+    "<<="
+    ">>="
+  ] @operator
+)
+
 (binary_expression
   [
     "*"
@@ -123,29 +156,23 @@
     ">="
     "=="
     "!="
-    "+="
-    "-="
-    "*="
-    "/="
-    "%="
     "&&"
     "||"
     "&"
     "|"
     "^"
-    "~"
-    "|="
-    "&="
-    "^="
     "??"
-    "="
+    "<<"
+    ">"
   ] @operator
 )
 
 (unary_expression
   [
     "-"
+    "+"
     "!"
+    "~"
     "--"
     "++"
   ] @operator
@@ -234,9 +261,7 @@
 (verbatim) @string
 (escape_sequence) @string.escape
 
-(string_template
-  "@" @symbol
-) @string
+(string_template) @string
 
 (string_template_variable) @variable
 
@@ -267,6 +292,10 @@
 
 (enum_declaration
     name: (identifier) @type
+)
+
+(errordomain_declaration
+  name: (identifier) @type
 )
 
 ; Loop

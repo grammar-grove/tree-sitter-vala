@@ -18,3 +18,11 @@ namespace Orchard {
 //                             ^ reference.call
     }
 }
+
+public errordomain BasketError {
+//                 ^ definition.enum
+    EMPTY
+}
+public class Box<T> {
+//           ^ definition.class
+}

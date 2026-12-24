@@ -1,0 +1,347 @@
+==========================
+Error domains and finally
+==========================
+
+public errordomain BasketError {
+    EMPTY,
+    FULL = 2;
+
+    public void report () {}
+}
+
+void f () {
+    try {
+        fill ();
+    } catch (BasketError e) {
+    } catch {
+    } finally {
+        close ();
+    }
+}
+
+---
+
+(source_file
+  (errordomain_declaration
+    (modifier)
+    (identifier)
+    (identifier)
+    (identifier)
+    (number)
+    (function_definition
+      (modifier)
+      (primitive_type)
+      (identifier)
+      (parameter_list)
+      (block)))
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (try_statement
+        (block
+          (function_call
+            (identifier)
+            (parameter_list)))
+        (parameter_list
+          (declaration_parameter
+            (identifier)
+            (identifier)))
+        (block)
+        (block)
+        (block
+          (function_call
+            (identifier)
+            (parameter_list)))))))
+
+==========================
+Continue, break and blocks
+==========================
+
+void f () {
+    while (true) {
+        { continue; }
+        break;
+    }
+    lock (crate) { unlock (crate); }
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (while_statement
+        (true)
+        (block
+          (block
+            (continue_statement))
+          (break_statement)))
+      (lock_statement
+        (identifier)
+        (block
+          (unlock_statement
+            (identifier)))))))
+
+===============
+Number literals
+===============
+
+var a = 0x1F;
+var b = 10UL;
+var c = 2.5f;
+var d = 1e-3;
+var e = 7f;
+var g = .5;
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (number))
+  (declaration
+    (identifier)
+    (number))
+  (declaration
+    (identifier)
+    (decimal_literal))
+  (declaration
+    (identifier)
+    (decimal_literal))
+  (declaration
+    (identifier)
+    (decimal_literal))
+  (declaration
+    (identifier)
+    (decimal_literal)))
+
+============================
+Strings with escaped quotes
+============================
+
+var a = "say \"pick\" \\";
+var b = @"$$ $name said \"$(n)\"";
+var c = @"""
+  "quoted" $name""";
+var d = '\'';
+
+---
+
+(source_file
+  (declaration
+    (identifier)
+    (string_literal
+      (escape_sequence)
+      (escape_sequence)
+      (escape_sequence)))
+  (declaration
+    (identifier)
+    (string_template
+      (string_template_variable
+        (identifier))
+      (escape_sequence)
+      (string_template_expression
+        (identifier))
+      (escape_sequence)))
+  (declaration
+    (identifier)
+    (string_template
+      (string_template_variable
+        (identifier))))
+  (declaration
+    (identifier)
+    (char_literal
+      (escape_sequence))))
+
+===========================
+Declarations from vapi files
+===========================
+
+[CCode (cheader_filename = "crate.h")]
+namespace Crate {
+    public class Box<T> : GLib.Object, Gee.Iterable<T> {
+        public Box.sized (int size);
+        public int count { get; private set; }
+        public unowned string name { owned get; set construct; }
+        public abstract T get<T> (int index) throws GLib.Error;
+        public void fill (params int[] values, out unowned uint8[:size_t] data, ...);
+    }
+    public struct Point : int {
+        public int x[4];
+        public int a, b;
+    }
+}
+
+---
+
+(source_file
+  (code_attribute
+    (identifier)
+    (identifier)
+    (string_literal))
+  (namespace
+    (identifier)
+    (block
+      (class_declaration
+        (modifier)
+        (generic_identifier
+          (identifier)
+          (identifier))
+        (namespaced_identifier
+          (identifier)
+          (identifier))
+        (namespaced_identifier
+          (identifier)
+          (generic_identifier
+            (identifier)
+            (identifier)))
+        (block
+          (class_constructor_definition
+            (modifier)
+            (namespaced_identifier
+              (identifier)
+              (identifier))
+            (parameter_list
+              (declaration_parameter
+                (primitive_type)
+                (identifier))))
+          (declaration
+            (modifier)
+            (primitive_type)
+            (identifier)
+            (gobject_property_acces
+              (property_parameter)
+              (modifier)
+              (property_parameter)))
+          (declaration
+            (modifier)
+            (modifier)
+            (primitive_type)
+            (identifier)
+            (gobject_property_acces
+              (modifier)
+              (property_parameter)
+              (property_parameter)
+              (property_parameter)))
+          (function_definition
+            (modifier)
+            (modifier)
+            (identifier)
+            (generic_identifier
+              (identifier)
+              (identifier))
+            (parameter_list
+              (declaration_parameter
+                (primitive_type)
+                (identifier)))
+            (throws_declarator
+              (namespaced_identifier
+                (identifier)
+                (identifier))))
+          (function_definition
+            (modifier)
+            (primitive_type)
+            (identifier)
+            (parameter_list
+              (declaration_parameter
+                (modifier)
+                (array_identifier
+                  (primitive_type))
+                (identifier))
+              (declaration_parameter
+                (modifier)
+                (modifier)
+                (array_identifier
+                  (primitive_type)
+                  (primitive_type))
+                (identifier))
+              (ellipsis)))))
+      (struct_declaration
+        (modifier)
+        (identifier)
+        (primitive_type)
+        (block
+          (declaration
+            (modifier)
+            (primitive_type)
+            (identifier)
+            (number))
+          (declaration
+            (modifier)
+            (primitive_type)
+            (identifier)
+            (identifier)))))))
+
+==================
+Switch and yield
+==================
+
+async void f () {
+    switch (kind) {
+    case "a", "b":
+        yield;
+        break;
+    default:
+        var x = yield load ();
+        break;
+    }
+}
+
+---
+
+(source_file
+  (function_definition
+    (modifier)
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (switch_statement
+        (identifier)
+        (switch_block
+          (case
+            (string_literal)
+            (string_literal)
+            (yield_expression)
+            (break_statement))
+          (case
+            (declaration
+              (identifier)
+              (yield_expression
+                (function_call
+                  (identifier)
+                  (parameter_list))))
+            (break_statement)))))))
+
+===========================
+Directives anywhere in code
+===========================
+
+int[] sizes = {
+    1,
+#if LARGE && !SMALL
+    2,
+#endif
+};
+
+---
+
+(source_file
+  (declaration
+    (array_identifier
+      (primitive_type))
+    (identifier)
+    (array_initializer
+      (number)
+      (preproc_if
+        (binary_expression
+          (identifier)
+          (unary_expression
+            (identifier))))
+      (number)
+      (preproc_endif))))

@@ -1,0 +1,409 @@
+===================
+Operator precedence
+===================
+
+void f () {
+    a = b + c * d << 1;
+    ok = a < b && c > d || !e;
+    x = a ?? b ?? c;
+    mask &= ~flags | (1 >> 2);
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (assignment
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (number)))
+      (assignment
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (identifier))
+            (binary_expression
+              (identifier)
+              (identifier)))
+          (unary_expression
+            (identifier))))
+      (assignment
+        (identifier)
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (identifier)))
+      (assignment
+        (identifier)
+        (binary_expression
+          (unary_expression
+            (identifier))
+          (parenthesized_expression
+            (binary_expression
+              (number)
+              (number))))))))
+
+======================
+Generics and less-than
+======================
+
+void f () {
+    var map = new HashMap<string, List<unowned Crate?>> ();
+    crate.items<int> (1);
+    for (int i = 0; i < size; i++) {}
+    if (i < limit || i > other.size) return;
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (declaration
+        (identifier)
+        (new_instance
+          (function_call
+            (generic_identifier
+              (identifier)
+              (primitive_type)
+              (generic_identifier
+                (identifier)
+                (modifier)
+                (nullable_type
+                  (identifier))))
+            (parameter_list))))
+      (namespaced_identifier
+        (identifier)
+        (member_function
+          (generic_identifier
+            (identifier)
+            (primitive_type))
+          (parameter_list
+            (instanciation_parameter
+              (number)))))
+      (for_statement
+        (declaration
+          (primitive_type)
+          (identifier)
+          (number))
+        (binary_expression
+          (identifier)
+          (identifier))
+        (unary_expression
+          (identifier))
+        (block))
+      (if_statement
+        (binary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (binary_expression
+            (identifier)
+            (namespaced_identifier
+              (identifier)
+              (identifier))))
+        (return_statement)))))
+
+===================
+Casts and type tests
+===================
+
+void f () {
+    var a = x as Crate?;
+    var b = v as string[];
+    var c = x is Crate ? 1 : 2;
+    var d = (double) -b;
+    var e = (Crate) obj;
+    var g = (a) - b;
+    int* p = (int*) &i;
+    var h = (!) maybe;
+    var j = (unowned string[]) data;
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (declaration
+        (identifier)
+        (dynamic_cast
+          (identifier)
+          (nullable_type
+            (identifier))))
+      (declaration
+        (identifier)
+        (dynamic_cast
+          (identifier)
+          (array_identifier
+            (primitive_type))))
+      (declaration
+        (identifier)
+        (ternary_expression
+          (is_type_expression
+            (identifier)
+            (identifier))
+          (number)
+          (number)))
+      (declaration
+        (identifier)
+        (static_cast
+          (primitive_type)
+          (unary_expression
+            (identifier))))
+      (declaration
+        (identifier)
+        (static_cast
+          (identifier)
+          (identifier)))
+      (declaration
+        (identifier)
+        (binary_expression
+          (parenthesized_expression
+            (identifier))
+          (identifier)))
+      (declaration
+        (pointer_type
+          (primitive_type))
+        (identifier)
+        (static_cast
+          (pointer_type
+            (primitive_type))
+          (address_of_identifier
+            (identifier))))
+      (declaration
+        (identifier)
+        (non_null_cast
+          (identifier)))
+      (declaration
+        (identifier)
+        (static_cast
+          (modifier)
+          (array_identifier
+            (primitive_type))
+          (identifier))))))
+
+===============================
+Lambdas with and without parens
+===============================
+
+void f () {
+    button.clicked.connect (() => quit ());
+    list.foreach (item => print (item));
+    idle (value => {
+        return value;
+    });
+    sort ((a, b) => a - b);
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (namespaced_identifier
+        (namespaced_identifier
+          (identifier)
+          (identifier))
+        (member_function
+          (identifier)
+          (parameter_list
+            (instanciation_parameter
+              (closure
+                (function_call
+                  (identifier)
+                  (parameter_list)))))))
+      (namespaced_identifier
+        (identifier)
+        (member_function
+          (identifier)
+          (parameter_list
+            (instanciation_parameter
+              (closure
+                (identifier)
+                (function_call
+                  (identifier)
+                  (parameter_list
+                    (instanciation_parameter
+                      (identifier)))))))))
+      (function_call
+        (identifier)
+        (parameter_list
+          (instanciation_parameter
+            (closure
+              (identifier)
+              (block
+                (return_statement
+                  (identifier)))))))
+      (function_call
+        (identifier)
+        (parameter_list
+          (instanciation_parameter
+            (closure
+              (identifier)
+              (identifier)
+              (binary_expression
+                (identifier)
+                (identifier)))))))))
+
+===================
+Prefix and postfix
+===================
+
+void f () {
+    ++i;
+    --i;
+    i++;
+    x = -y + +z;
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (unary_expression
+        (identifier))
+      (unary_expression
+        (identifier))
+      (unary_expression
+        (identifier))
+      (assignment
+        (identifier)
+        (binary_expression
+          (unary_expression
+            (identifier))
+          (unary_expression
+            (identifier)))))))
+
+================================
+Struct and object initialization
+================================
+
+void f () {
+    var crate = Crate () { weight = 2 };
+    var box = new Box.sized (3) { label = "pears" };
+    store ({ "a", 1 }, ref total);
+    var head = items[1:];
+    var label = crate?.label;
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (declaration
+        (identifier)
+        (struct_initializer
+          (function_call
+            (identifier)
+            (parameter_list))
+          (array_initializer
+            (assignment
+              (identifier)
+              (number)))))
+      (declaration
+        (identifier)
+        (new_instance
+          (namespaced_identifier
+            (identifier)
+            (member_function
+              (identifier)
+              (parameter_list
+                (instanciation_parameter
+                  (number)))))
+          (array_initializer
+            (assignment
+              (identifier)
+              (string_literal)))))
+      (function_call
+        (identifier)
+        (parameter_list
+          (instanciation_parameter
+            (array_initializer
+              (string_literal)
+              (number)))
+          (instanciation_parameter
+            (modifier)
+            (identifier))))
+      (declaration
+        (identifier)
+        (array_identifier
+          (identifier)
+          (array_slice
+            (number))))
+      (declaration
+        (identifier)
+        (namespaced_identifier
+          (identifier)
+          (identifier))))))
+
+============================
+Comparisons that look generic
+============================
+
+void f () {
+    v = v < min ? min : v > max ? max : v;
+    call (a < 0, b > c);
+}
+
+---
+
+(source_file
+  (function_definition
+    (primitive_type)
+    (identifier)
+    (parameter_list)
+    (block
+      (assignment
+        (identifier)
+        (ternary_expression
+          (binary_expression
+            (identifier)
+            (identifier))
+          (identifier)
+          (ternary_expression
+            (binary_expression
+              (identifier)
+              (identifier))
+            (identifier)
+            (identifier))))
+      (function_call
+        (identifier)
+        (parameter_list
+          (instanciation_parameter
+            (binary_expression
+              (identifier)
+              (number)))
+          (instanciation_parameter
+            (binary_expression
+              (identifier)
+              (identifier))))))))
