@@ -91612,7 +91612,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_vala(void) {
     .name = "vala",
     .max_reserved_word_set_size = 0,
     .metadata = {
-      .major_version = 2,
+      .major_version = 0,
       .minor_version = 1,
       .patch_version = 0,
     },
